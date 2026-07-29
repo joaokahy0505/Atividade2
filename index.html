@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BizConnect - A Rede Social de Empresas</title>
+  <style>
+    /* Estilos Gerais */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    body {
+      background-color: #f6b905;
+      color: #333;
+    }
+
+    /* Navbar */
+    header {
+      background-color: #0a66c2;
+      color: white;
+      padding: 10px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-container {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: bold;
+    }
+
+    .search-bar input {
+      padding: 8px 15px;
+      border-radius: 20px;
+      border: 1px solid transparent;
+      width: 280px;
+      outline: none;
+      transition: all 0.2s;
+    }
+
+    .search-bar input:focus {
+      border-color: #ffffff;
+      box-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+    }
+
+    /* Layout Main */
+    .container {
+      max-width: 1100px;
+      margin: 20px auto;
+      display: grid;
+      grid-template-columns: 1.1fr 2fr 1fr;
+      gap: 20px;
+      padding: 0 10px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 8px;
+      padding: 15px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    /* Sidebar Esquerda - Perfil */
+    .company-profile-card {
+      text-align: center;
+    }
+
+    .avatar-container {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      margin: 0 auto 10px;
+    }
+
+    .profile-img {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid #0a66c2;
+    }
+
+    .upload-btn {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 0.75rem;
+      color: #0a66c2;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    #imageUpload {
+      display: none;
+    }
+
+    .profile-info {
+      margin-top: 10px;
+    }
+
+    .profile-info h3 {
+      font-size: 1.1rem;
+    }
+
+    .profile-info p {
+      color: #666;
+      font-size: 0.85rem;
+      margin-top: 2px;
+    }
+
+    .education-section {
+      margin-top: 15px;
+      border-top: 1px solid #eee;
+      padding-top: 10px;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+
+    .education-section h4 {
+      font-size: 0.9rem;
+      color: #0a66c2;
+      margin-bottom: 5px;
+    }
+
+    .edit-profile-btn {
+      margin-top: 10px;
+      width: 100%;
+      padding: 6px;
+      font-size: 0.8rem;
+    }
+
+    /* Modal de Edição */
+    .edit-form {
+      display: none;
+      text-align: left;
+      margin-top: 10px;
+      border-top: 1px solid #eee;
+      padding-top: 10px;
+    }
+
+    .edit-form label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: bold;
+      margin-top: 8px;
+      color: #555;
+    }
+
+    .edit-form input, .edit-form textarea {
+      width: 100%;
+      padding: 6px;
+      font-size: 0.85rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      margin-top: 3px;
+    }
+
+    /* Feed Central */
+    .create-post textarea {
+      width: 100%;
+      height: 60px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      resize: none;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .btn {
+      background-color: #0a66c2;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background-color 0.2s;
+    }
+
+    .btn:hover {
+      background-color: #004182;
+    }
+
+    .post-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .post-avatar-img {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .post-content {
+      margin-bottom: 15px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+    }
+
+    .post-actions {
+      display: flex;
+      justify-content: space-around;
+      border-top: 1px solid #eee;
+      padding-top: 10px;
+    }
+
+    .action-btn {
+      background: none;
+      border: none;
+      color: #666;
+      cursor: pointer;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 4px;
+      transition: background-color 0.2s;
+    }
+
+    .action-btn:hover {
+      background-color: #f0f0f0;
+    }
+
+    .action-btn.liked {
+      color: #0a66c2;
+    }
+
+    /* Sidebar Direita */
+    .suggestion-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      padding: 5px 0;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid #0a66c2;
+      color: #0a66c2;
+    }
+
+    .btn-outline:hover {
+      background: #eef3f8;
+    }
+
+    /* Animação / Ocultar buscas */
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <div class="logo">BizConnect</div>
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="🔍 Buscar empresas ou setores...">
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Sidebar Esquerda - Perfil Personalizável -->
+    <aside>
+      <div class="card company-profile-card">
+        <!-- Foto de Perfil -->
+        <div class="avatar-container">
+          <img id="profileImg" class="profile-img" src="https://via.placeholder.com/80/0a66c2/ffffff?text=Empresa" alt="Foto de Perfil">
+        </div>
+        <label for="imageUpload" class="upload-btn">📷 Alterar Foto</label>
+        <input type="file" id="imageUpload" accept="image/*">
+
+        <!-- Informações do Perfil -->
+        <div class="profile-info">
+          <h3 id="displayProfileName">TechCorp Brasil</h3>
+          <p id="displayProfileRole">Desenvolvimento de Software</p>
+        </div>
+
+        <!-- Formação / Certificações -->
+        <div class="education-section">
+          <h4>🎓 Formação & Certificações</h4>
+          <p id="displayProfileEducation">ISO 9001 | Parceiro AWS Certified</p>
+        </div>
+
+        <button class="btn btn-outline edit-profile-btn" id="toggleEditBtn">⚙️ Editar Perfil</button>
+
+        <!-- Formulário de Edição (Oculto por padrão) -->
+        <div class="edit-form" id="editForm">
+          <label>Nome / Razão Social:</label>
+          <input type="text" id="inputName" value="TechCorp Brasil">
+
+          <label>Cargo / Segmento:</label>
+          <input type="text" id="inputRole" value="Desenvolvimento de Software">
+
+          <label>Formações / Certificações:</label>
+          <textarea id="inputEducation" rows="2">ISO 9001 | Parceiro AWS Certified</textarea>
+
+          <button class="btn" id="saveProfileBtn" style="margin-top: 10px; width: 100%;">Salvar Perfil</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Feed Central -->
+    <main>
+      <!-- Criar Post -->
+      <div class="card create-post">
+        <textarea id="postInput" placeholder="Compartilhe uma novidade da sua empresa, vaga ou projeto..."></textarea>
+        <div style="text-align: right;">
+          <button id="publishBtn" class="btn">Publicar</button>
+        </div>
+      </div>
+
+      <!-- Feed de Publicações -->
+      <div id="postsFeed">
+        <!-- Post Demonstrativo 1 -->
+        <div class="card post-card" data-company="Logística Express" data-category="Setor de Transportes Logistica">
+          <div class="post-header">
+            <img class="post-avatar-img" src="https://via.placeholder.com/40/2e7d32/ffffff?text=LOG" alt="Avatar">
+            <div>
+              <strong class="company-name">Logística Express</strong>
+              <p style="font-size: 0.8rem; color: #777;">Há 2 horas • Setor de Transportes</p>
+            </div>
+          </div>
+          <div class="post-content">Estamos expandindo nossas rotas para a região Sul do país! Procurando parceiros locais para distribuição de última milha (last mile). Entre em contato via DM para agendarmos uma reunião.</div>
+          <div class="post-actions">
+            <button class="action-btn" onclick="toggleLike(this)">👍 Curtir (<span class="like-count">0</span>)</button>
+            <button class="action-btn">💬 Comentar</button>
+            <button class="action-btn">🔄 Compartilhar</button>
+          </div>
+        </div>
+
+        <!-- Post Demonstrativo 2 -->
+        <div class="card post-card" data-company="InovaFintech" data-category="Serviços Financeiros Banco Fintech">
+          <div class="post-header">
+            <img class="post-avatar-img" src="https://via.placeholder.com/40/8e24aa/ffffff?text=FIN" alt="Avatar">
+            <div>
+              <strong class="company-name">InovaFintech</strong>
+              <p style="font-size: 0.8rem; color: #777;">Há 5 horas • Serviços Financeiros</p>
+            </div>
+          </div>
+          <div class="post-content">Lançamos nossa nova API de pagamentos corporativos! Empresas parceiras agora têm acesso a taxas diferenciadas para transações em lote.</div>
+          <div class="post-actions">
+            <button class="action-btn" onclick="toggleLike(this)">👍 Curtir (<span class="like-count">3</span>)</button>
+            <button class="action-btn">💬 Comentar</button>
+            <button class="action-btn">🔄 Compartilhar</button>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Sidebar Direita -->
+    <aside>
+      <div class="card">
+        <h4>Empresas Recomendadas</h4>
+        
+        <div id="suggestionsList">
+          <div class="suggestion-item" data-company="SoftSolutions" data-category="TI & Cloud Tecnologia Software">
+            <div>
+              <strong class="company-name">SoftSolutions</strong>
+              <p style="font-size: 0.8rem; color: #777;">TI & Cloud</p>
+            </div>
+            <button class="btn btn-outline" onclick="toggleConnect(this)">Conectar</button>
+          </div>
+
+          <div class="suggestion-item" data-company="EcoEmbalagens" data-category="Sustentabilidade Embalagens Reciclagem">
+            <div>
+              <strong class="company-name">EcoEmbalagens</strong>
+              <p style="font-size: 0.8rem; color: #777;">Sustentabilidade</p>
+            </div>
+            <button class="btn btn-outline" onclick="toggleConnect(this)">Conectar</button>
+          </div>
+
+          <div class="suggestion-item" data-company="AgroData" data-category="Agronegócio Tecnologia Dados">
+            <div>
+              <strong class="company-name">AgroData</strong>
+              <p style="font-size: 0.8rem; color: #777;">Agronegócio & Dados</p>
+            </div>
+            <button class="btn btn-outline" onclick="toggleConnect(this)">Conectar</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- JavaScript -->
+  <script>
+    // Elementos do Perfil
+    const profileImg = document.getElementById('profileImg');
+    const imageUpload = document.getElementById('imageUpload');
+    const displayProfileName = document.getElementById('displayProfileName');
+    const displayProfileRole = document.getElementById('displayProfileRole');
+    const displayProfileEducation = document.getElementById('displayProfileEducation');
+
+    // Elementos de Edição
+    const toggleEditBtn = document.getElementById('toggleEditBtn');
+    const editForm = document.getElementById('editForm');
+    const inputName = document.getElementById('inputName');
+    const inputRole = document.getElementById('inputRole');
+    const inputEducation = document.getElementById('inputEducation');
+    const saveProfileBtn = document.getElementById('saveProfileBtn');
+
+    // Elementos do Feed e Busca
+    const publishBtn = document.getElementById('publishBtn');
+    const postInput = document.getElementById('postInput');
+    const postsFeed = document.getElementById('postsFeed');
+    const searchInput = document.getElementById('searchInput');
+
+    // 🔍 1. Funcionalidade de Busca de Empresas e Setores
+    searchInput.addEventListener('input', (e) => {
+      const query = e.target.value.toLowerCase().trim();
+
+      // Busca nos Posts do Feed
+      const posts = document.querySelectorAll('.post-card');
+      posts.forEach(post => {
+        const company = (post.getAttribute('data-company') || '').toLowerCase();
+        const category = (post.getAttribute('data-category') || '').toLowerCase();
+        const content = post.querySelector('.post-content').textContent.toLowerCase();
+
+        if (company.includes(query) || category.includes(query) || content.includes(query)) {
+          post.classList.remove('hidden');
+        } else {
+          post.classList.add('hidden');
+        }
+      });
+
+      // Busca nas Sugestões de Empresas (Sidebar Direita)
+      const suggestions = document.querySelectorAll('.suggestion-item');
+      suggestions.forEach(item => {
+        const company = (item.getAttribute('data-company') || '').toLowerCase();
+        const category = (item.getAttribute('data-category') || '').toLowerCase();
+
+        if (company.includes(query) || category.includes(query)) {
+          item.classList.remove('hidden');
+        } else {
+          item.classList.add('hidden');
+        }
+      });
+    });
+
+    // 2. Upload e alteração da foto de perfil
+    imageUpload.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          profileImg.src = evt.target.result;
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // 3. Mostrar/Ocultar formulário de edição de perfil
+    toggleEditBtn.addEventListener('click', () => {
+      editForm.style.display = (editForm.style.display === 'block') ? 'none' : 'block';
+    });
+
+    // 4. Salvar alterações do perfil
+    saveProfileBtn.addEventListener('click', () => {
+      displayProfileName.textContent = inputName.value.trim() || 'Nome não definido';
+      displayProfileRole.textContent = inputRole.value.trim() || 'Cargo não definido';
+      displayProfileEducation.textContent = inputEducation.value.trim() || 'Sem formações cadastradas';
+
+      editForm.style.display = 'none';
+      alert('Perfil atualizado com sucesso!');
+    });
+
+    // 5. Criar Postagem com os dados e foto do perfil atual
+    publishBtn.addEventListener('click', () => {
+      const text = postInput.value.trim();
+
+      if (text === '') {
+        alert('Por favor, digite algo antes de publicar!');
+        return;
+      }
+
+      const currentName = displayProfileName.textContent;
+      const currentRole = displayProfileRole.textContent;
+      const currentPhoto = profileImg.src;
+
+      const newPost = document.createElement('div');
+      newPost.className = 'card post-card';
+      // Atributos de busca dinâmicos para o novo post
+      newPost.setAttribute('data-company', currentName);
+      newPost.setAttribute('data-category', currentRole);
+
+      newPost.innerHTML = `
+        <div class="post-header">
+          <img class="post-avatar-img" src="${currentPhoto}" alt="Avatar">
+          <div>
+            <strong class="company-name">${escapeHTML(currentName)}</strong>
+            <p style="font-size: 0.8rem; color: #777;">Agora mesmo • ${escapeHTML(currentRole)}</p>
+          </div>
+        </div>
+        <div class="post-content">${escapeHTML(text)}</div>
+        <div class="post-actions">
+          <button class="action-btn" onclick="toggleLike(this)">👍 Curtir (<span class="like-count">0</span>)</button>
+          <button class="action-btn">💬 Comentar</button>
+          <button class="action-btn">🔄 Compartilhar</button>
+        </div>
+      `;
+
+      postsFeed.prepend(newPost);
+      postInput.value = '';
+    });
+
+    // 6. Função de Curtir
+    function toggleLike(button) {
+      const countSpan = button.querySelector('.like-count');
+      let currentLikes = parseInt(countSpan.textContent);
+
+      if (button.classList.contains('liked')) {
+        button.classList.remove('liked');
+        countSpan.textContent = currentLikes - 1;
+      } else {
+        button.classList.add('liked');
+        countSpan.textContent = currentLikes + 1;
+      }
+    }
+
+    // 7. Botão de Conectar Empresas
+    function toggleConnect(btn) {
+      if (btn.textContent === 'Conectar') {
+        btn.textContent = 'Pendente';
+        btn.style.backgroundColor = '#eef3f8';
+      } else {
+        btn.textContent = 'Conectar';
+        btn.style.backgroundColor = 'transparent';
+      }
+    }
+
+    // Função para evitar injeção de scripts no feed
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, 
+        tag => ({
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          "'": '&#39;',
+          '"': '&quot;'
+        }[tag] || tag)
+      );
+    }
+  </script>
+
+</body>
+</html>
